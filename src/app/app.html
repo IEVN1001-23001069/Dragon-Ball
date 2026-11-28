@@ -1,0 +1,356 @@
+
+<div class="sakura-container" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+</div>
+
+<header class="neo-header">
+    <nav class="navbar">
+        <a href="#inicio" class="logo">
+            <span class="kanji-badge">龍</span>
+            DRAGON BALL <span>SAKURA</span>
+        </a>
+
+        <div class="menu">
+            <a href="#inicio">01. Inicio</a>
+            <a href="#personajes-section">02. Guerreros Z</a>
+        </div>
+    </nav>
+</header>
+
+<section class="hero" id="inicio">
+    <!-- Fondo Parallax con Kanji y Luna Sakura -->
+    <div class="hero-parallax-bg" aria-hidden="true">
+        <span class="bg-kanji">ドラゴンボール</span>
+        <div class="sakura-moon"></div>
+    </div>
+
+    <!-- Capa de Título que queda DETRÁS de los personajes -->
+    <div class="hero-backdrop-title">
+        <span class="etiqueta">
+            桜の気 • NEO-TOKYO ARCHIVE
+        </span>
+
+        <h1>
+            DRAGON BALL
+            <span>SAKURA</span>
+        </h1>
+    </div>
+
+
+    <div class="hero-trio-stage">
+
+        @if (getPersonaje('Vegeta'); as vegeta) {
+            <div class="fighter-slot fighter-side fighter-left">
+                <div class="aura-ring aura-sm"></div>
+                <img
+                    class="hero-char-img"
+                    [src]="vegeta.image"
+                    [alt]="vegeta.name"
+                >
+            </div>
+        }
+
+
+        @if (goku(); as personaje) {
+            <div class="fighter-slot fighter-center">
+                <div class="aura-ring aura-lg"></div>
+                <img
+                    class="hero-char-img"
+                    [src]="personaje.image"
+                    [alt]="personaje.name"
+                >
+            </div>
+        }
+
+        @if (getPersonaje('Bulma'); as bulma) {
+            <div class="fighter-slot fighter-side fighter-right">
+                <div class="aura-ring aura-sm"></div>
+                <img
+                    class="hero-char-img"
+                    [src]="bulma.image"
+                    [alt]="bulma.name"
+                >
+            </div>
+        }
+    </div>
+
+
+    <div class="hero-bottom-bar">
+        <p>
+            Explora los archivos de energía Ki del universo.
+            Descubre guerreros legendarios, transformaciones divinas
+            y niveles de poder en una interfaz de nueva generación.
+        </p>
+
+        <a href="#personajes-section" class="btn-neon">
+            <span>Explorar Catálogo</span>
+            <i class="arrow">→</i>
+        </a>
+    </div>
+
+    @if (personajesFiltrados().length > 0) {
+        <div class="hero-catalog-wrapper">
+            <div class="catalog-header">
+                <span class="catalog-tag">⚡ RADAR DE GUERREROS // DESLIZA CON EL CURSOR</span>
+                <span class="catalog-hint">◄ Pasa el mouse a los extremos ►</span>
+            </div>
+
+            <div class="hero-catalog-stage">
+                <div class="hover-zone zone-left" aria-hidden="true">
+                    <span>◄</span>
+                </div>
+                <div class="hover-zone zone-right" aria-hidden="true">
+                    <span>►</span>
+                </div>
+
+                <div class="catalog-track">
+                    @for (p of personajesFiltrados().slice(0, 14); track p.id) {
+                        <button
+                            type="button"
+                            class="mini-fighter"
+                            (click)="verPersonaje(p.id, modalPersonaje)"
+                        >
+                            <div class="mini-img-box">
+                                <img [src]="p.image" [alt]="p.name" loading="lazy">
+                            </div>
+                            <div class="mini-meta">
+                                <strong>{{ p.name }}</strong>
+                                <span>KI: {{ p.ki }}</span>
+                            </div>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+<main id="personajes-section">
+    <div class="section-header-jp">
+        <div class="jp-vertical-tag" aria-hidden="true">戦士一覧</div>
+        <div class="section-title">
+            <span class="sub-neon">BASE DE DATOS INTERGALÁCTICA</span>
+            <h2>Guerreros del <span>Universo</span></h2>
+            <p>Filtra por especie, género o rastrea su nivel de Ki.</p>
+        </div>
+    </div>
+
+    <!-- Panel de búsqueda estilo Scouter Neón -->
+    <div class="buscador-panel">
+        <div class="buscador">
+            <div class="input-group">
+                <input
+                    type="search"
+                    placeholder="Buscar guerrero (ej. Vegeta, Broly, Freezer)..."
+                    aria-label="Buscar personaje"
+                    [ngModel]="buscar()"
+                    (ngModelChange)="buscar.set($event)"
+                >
+            </div>
+
+            <select
+                aria-label="Filtrar por especie"
+                [ngModel]="filtroRaza()"
+                (ngModelChange)="filtroRaza.set($event)"
+            >
+                <option value="">Todas las especies</option>
+                @for (raza of razas(); track raza) {
+                    <option [value]="raza">{{ raza }}</option>
+                }
+            </select>
+
+            <select
+                aria-label="Filtrar por género"
+                [ngModel]="filtroGenero()"
+                (ngModelChange)="filtroGenero.set($event)"
+            >
+                <option value="">Todos los géneros</option>
+                @for (genero of generos(); track genero) {
+                    <option [value]="genero">{{ genero }}</option>
+                }
+            </select>
+
+            <button
+                id="limpiar-filtros"
+                (click)="limpiarFiltros()"
+            >
+                Reiniciar Radar
+            </button>
+        </div>
+    </div>
+
+    @if (cargando()) {
+        <div class="estado-box" role="status">
+            <div class="ki-loader"></div>
+            <p id="estado">Sincronizando radar del dragón...</p>
+        </div>
+    } @else if (error()) {
+        <div class="estado-box error" role="alert">
+            <p id="estado">{{ error() }}</p>
+            <button class="btn-detalle" (click)="obtenerPersonajes()">
+                Reintentar conexión
+            </button>
+        </div>
+    } @else {
+        <div class="resultados-bar">
+            <p id="estado" role="status">
+                <span>{{ personajesFiltrados().length }}</span> GUERREROS DETECTADOS
+            </p>
+        </div>
+
+        <div class="personajes-grid">
+            @for (personaje of personajesFiltrados(); track personaje.id; let i = $index) {
+                <article class="card" [style.--delay]="(i % 8) * 60 + 'ms'">
+                    <div class="card-glow" aria-hidden="true"></div>
+
+                    <div class="card-top-badge">
+                        <span class="raza">{{ personaje.race }}</span>
+                        <span class="card-id">#{{ personaje.id }}</span>
+                    </div>
+
+                    <div class="card-imagen">
+                        <div class="sakura-circle" aria-hidden="true"></div>
+                        <img
+                            [src]="personaje.image"
+                            [alt]="personaje.name"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <div class="card-info">
+                        <h3>{{ personaje.name }}</h3>
+
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">KI BASE</span>
+                                <span class="stat-val">{{ personaje.ki }}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">KI MÁX</span>
+                                <span class="stat-val highlight">{{ personaje.maxKi }}</span>
+                            </div>
+                        </div>
+
+                        <div class="meta-tags">
+                            <p><strong>Género:</strong> {{ personaje.gender }}</p>
+                            <p><strong>Facción:</strong> {{ personaje.affiliation }}</p>
+                        </div>
+
+                        <button
+                            class="btn-detalle"
+                            (click)="verPersonaje(personaje.id, modalPersonaje)"
+                        >
+                            <span>ANALIZAR GUERRERO</span>
+                        </button>
+                    </div>
+                </article>
+            } @empty {
+                <div class="empty-state">
+                    <p>No se detectó ningún Ki con esos parámetros.</p>
+                </div>
+            }
+        </div>
+    }
+</main>
+
+<dialog
+    #modalPersonaje
+    class="modal"
+    aria-label="Información del personaje"
+    (close)="alCerrarModal()"
+    (click)="cerrarDesdeFondo($event, modalPersonaje)"
+>
+    <button
+        class="cerrar-modal"
+        aria-label="Cerrar ventana"
+        (click)="cerrarModal(modalPersonaje)"
+    >
+        &times;
+    </button>
+
+    @if (cargandoDetalle()) {
+        <div class="estado-box" role="status">
+            <div class="ki-loader"></div>
+            <p>Descifrando expediente...</p>
+        </div>
+    } @else if (errorDetalle()) {
+        <p role="alert">{{ errorDetalle() }}</p>
+    } @else if (personajeSeleccionado(); as personaje) {
+        <div class="detalle-principal">
+            <div class="detalle-img-frame">
+                <img
+                    class="detalle-imagen"
+                    [src]="personaje.image"
+                    [alt]="personaje.name"
+                >
+            </div>
+
+            <div class="detalle-info">
+                <span class="raza">{{ personaje.race }}</span>
+                <h2>{{ personaje.name }}</h2>
+
+                <div class="modal-stats">
+                    <div>
+                        <span>KI ACTUAL</span>
+                        <strong>{{ personaje.ki }}</strong>
+                    </div>
+                    <div>
+                        <span>KI MÁXIMO</span>
+                        <strong>{{ personaje.maxKi }}</strong>
+                    </div>
+                    <div>
+                        <span>GÉNERO</span>
+                        <strong>{{ personaje.gender }}</strong>
+                    </div>
+                    <div>
+                        <span>PLANETA</span>
+                        <strong>{{ personaje.originPlanet?.name || 'Desconocido' }}</strong>
+                    </div>
+                </div>
+
+                <p class="afiliacion-badge">
+                    <strong>Afiliación:</strong> {{ personaje.affiliation }}
+                </p>
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <h3><span>//</span> Biografía del Guerrero</h3>
+            <p class="descripcion">
+                {{ personaje.description || 'Sin descripción disponible.' }}
+            </p>
+        </div>
+
+        <div class="modal-section">
+            <h3 class="titulo-transformaciones">
+                <span>//</span> Transformaciones & Estados
+            </h3>
+
+            <div class="transformaciones-grid">
+                @for (transformacion of personaje.transformations ?? []; track transformacion.id) {
+                    <div class="transformacion">
+                        <img
+                            [src]="transformacion.image"
+                            [alt]="transformacion.name"
+                            loading="lazy"
+                        >
+                        <h4>{{ transformacion.name }}</h4>
+                        <p>KI: {{ transformacion.ki }}</p>
+                    </div>
+                } @empty {
+                    <p class="sin-trans">
+                        Este personaje no tiene transformaciones registradas.
+                    </p>
+                }
+            </div>
+        </div>
+    }
+</dialog>
+
+<footer>
+    <div class="footer-kanji" aria-hidden="true">神龍</div>
+    <h3>DRAGON BALL <span>SAKURA</span></h3>
+    <p>Archivo Interactivo • Proyecto Angular PWA</p>
+    <p class="credits">Datos suministrados por Dragon Ball API</p>
+</footer>
